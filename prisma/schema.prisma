@@ -1,0 +1,35 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model User {
+  id       Int    @id @default(autoincrement())
+  username String @unique
+  password String
+  posts    Post[]
+}
+
+model Board {
+  id     Int    @id @default(autoincrement())
+  nombre String @unique
+  slug   String @unique
+  posts  Post[]
+}
+
+model Post {
+  id        Int      @id @default(autoincrement())
+  titulo    String
+  contenido String   @db.Text
+  imagen    String?
+  creadoEn  DateTime @default(now())
+
+  autor     User     @relation(fields: [autorId], references: [id])
+  autorId   Int
+
+  board     Board    @relation(fields: [boardId], references: [id])
+  boardId   Int
+}

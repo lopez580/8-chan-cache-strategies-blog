@@ -1,36 +1,72 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 8chan — Next.js Cache Strategies Blog
+
+A minimal blog application built to demonstrate the three caching strategies available in Next.js 15+ App Router.
+
+## Tech Stack
+
+- **Next.js 16** — App Router
+- **Prisma ORM v7** — Database access
+- **MySQL** — Hosted on Railway
+- **Tailwind CSS v4** — Styling
+
+## Cache Strategies
+
+This project exposes three routes, each using a different caching strategy:
+
+| Route | Strategy | Behavior |
+|---|---|---|
+| `/posts/force-cache` | `unstable_cache` with no revalidation | Data is frozen at build time. New posts won't appear until the next build. |
+| `/posts/revalidate` | `unstable_cache` with `revalidate: 60` | Cache is refreshed every 60 seconds in the background. |
+| `/posts/no-store` | No cache | Every request hits the database directly. Always fresh. |
+
+## Features
+
+- Login with predefined user (`alberto / alberto`)
+- Create posts with title, content, optional image URL, and 4 emoji reactions
+- Posts filtered by board (Tecnología, Deportes, Música, Random)
+- Shows the latest 5 posts per board
 
 ## Getting Started
 
-First, run the development server:
+### 1. Install dependencies
+
+```bash
+npm install
+```
+
+### 2. Set up environment variables
+
+Create a `.env` file in the root:
+
+```env
+DATABASE_URL="your_mysql_connection_string"
+NEXT_PUBLIC_URL="http://localhost:3000"
+```
+
+### 3. Run migrations and seed
+
+```bash
+npx prisma migrate dev
+npx prisma db seed
+```
+
+### 4. Run in development
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 5. Run in production (required to observe cache behavior)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run build
+npm run start
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+> Cache strategies only take effect in production mode. In development, all routes behave like `no-store`.
 
-## Learn More
+## Database Schema
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `User` — username and password
+- `Board` — topic sections (Tecnología, Deportes, Música, Random)
+- `Post` — title, content, optional image, author, board, and creation date
